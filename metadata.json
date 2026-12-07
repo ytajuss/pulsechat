@@ -1,0 +1,6 @@
+{
+  "name": "PulseChat",
+  "description": "Modern Messenger-style chat app with smart AI friend, simulated group chat, emoji picker, and About Owner profile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

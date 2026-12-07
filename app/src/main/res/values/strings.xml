@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">PulseChat</string>
+    <string name="about_owner">About Owner</string>
+    <string name="owner_name">TAJ</string>
+    <string name="owner_bio">Creator &amp; Owner of this App</string>
+    <string name="owner_role">Founder • App Creator</string>
+    <string name="upload_photo">Upload / Change Photo</string>
+    <string name="use_placeholder">Reset Photo</string>
+    <string name="close_dialog">Close</string>
+
+    <string name="sign_in_title">Welcome to PulseChat</string>
+    <string name="sign_in_subtitle">Real-time 1-on-1 private messaging powered by Firebase Firestore.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="enter_name_title">Choose Your Chat Name</string>
+    <string name="enter_name_subtitle">Other users will see this name in the live chat directory.</string>
+    <string name="enter_name_hint">Enter your name…</string>
+    <string name="continue_to_chats">Continue to Chats</string>
+    <string name="sign_out">Sign out</string>
+
+    <string name="directory_title">People &amp; Chats</string>
+    <string name="live_users_section">Live Users (Tap to Chat 1-on-1)</string>
+    <string name="empty_users_hint">No other users have joined yet. Share the app or sign in with another Google account to chat 1-on-1 in real time!</string>
+    <string name="ai_demo_section">AI &amp; Sandbox Chats</string>
+    <string name="tab_ai_friend">Nova AI (Sample)</string>
+    <string name="tab_group_chat">Squad Lounge (Demo)</string>
+    <string name="ai_friend_name">Nova AI</string>
+    <string name="ai_friend_subtitle">Smart AI Friend • Sample Mode</string>
+    <string name="group_chat_name">Squad Lounge</string>
+    <string name="group_chat_subtitle">Alex, Maya, Leo, You</string>
+    <string name="firebase_notice_banner">Preview AI Mode: Sample replies active. Enable Firebase AI Logic for live Gemini replies.</string>
+    <string name="storage_notice_banner">Media files preview &amp; play locally. Enable Firebase Storage in Firebase Console for cross-device media hosting.</string>
+
+    <string name="message_hint">Message…</string>
+    <string name="send_message">Send message</string>
+    <string name="toggle_emoji_picker">Toggle emoji picker</string>
+    <string name="attach_photo">Send picture from gallery</string>
+    <string name="attach_document">Send document or file</string>
+    <string name="record_voice">Record voice message</string>
+    <string name="stop_recording">Stop and send voice message</string>
+    <string name="more_options">More options</string>
+    <string name="clear_chat">Clear conversation</string>
+    <string name="simulate_group_ping">Ping Squad</string>
+    <string name="enable_alerts">Enable Alerts</string>
+    <string name="alerts_enabled">Sound &amp; Alerts On</string>
+
+    <string name="my_code_qr_title">My Code &amp; QR</string>
+    <string name="my_code_qr_subtitle">Share this 6-character code or QR so friends can connect with you.</string>
+    <string name="copy_code">Copy</string>
+    <string name="share_code">Share</string>
+    <string name="code_copied_notice">User code copied to clipboard</string>
+
+    <string name="add_friend_title">Connect by Code or QR</string>
+    <string name="add_friend_subtitle">Enter a friend\'s 6-character User Code, scan their QR camera code, or upload a QR image.</string>
+    <string name="enter_user_code_label">6-Character Code</string>
+    <string name="find_user">Find user</string>
+    <string name="scan_qr">Scan QR</string>
+    <string name="upload_qr">Upload QR</string>
+    <string name="scan_qr_title">Scan Friend\'s QR Code</string>
+    <string name="scan_qr_hint">Point your camera at a PulseChat QR code or upload one from your gallery.</string>
+    <string name="camera_permission_needed">Camera permission is required to scan QR codes live.</string>
+    <string name="grant_camera">Allow Camera</string>
+    <string name="upload_qr_image">Upload QR Image from Gallery</string>
+
+    <string name="saved_contacts_section">Saved IDs &amp; Contacts</string>
+    <string name="no_saved_contacts_hint">No saved contacts yet. Connect via Code/QR or tap Save in any chat.</string>
+    <string name="save_contact">Save Contact</string>
+    <string name="saved_contact">Saved</string>
+    <string name="block_user">Block User</string>
+    <string name="unblock_user">Unblock</string>
+    <string name="blocked_badge">Blocked</string>
+    <string name="open_chat">Open Chat</string>
+    <string name="chat_blocked_by_you">You blocked this user. Unblock to send or receive messages.</string>
+    <string name="chat_blocked_notice">Messaging is disabled because one of you has blocked this chat.</string>
+
+    <string name="install_share_app">Share / Install App Link</string>
+    <string name="install_share_app_url">https://ais-pre-dzhn43q76plpp2h6on5glc-970705338437.asia-northeast1.run.app</string>
+    <string name="auth_provider_note">Google Sign-In is ready. Email/Password login requires enabling the Email/Password provider in Firebase Console.</string>
+</resources>

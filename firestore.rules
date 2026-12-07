@@ -1,0 +1,278 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidPublicProfile(data) {
+      return data.userId is string &&
+             isValidId(data.userId) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 40 &&
+             isValidCode(data.userCode) &&
+             data.online is bool &&
+             data.discoverable is bool &&
+             data.discoverable == true &&
+             (!('statusText' in data) || (data.statusText is string && data.statusText.size() <= 80)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserCodeLookup(data) {
+      return data.userId is string &&
+             isValidId(data.userId) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 40 &&
+             isValidCode(data.userCode) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserContact(data) {
+      return data.peerId is string &&
+             isValidId(data.peerId) &&
+             data.peerName is string &&
+             data.peerName.size() >= 1 &&
+             data.peerName.size() <= 40 &&
+             (data.peerCode == '' || isValidCode(data.peerCode)) &&
+             data.saved is bool &&
+             data.blocked is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidBlockedByList(list, participants) {
+      return list is list &&
+             list.size() <= 2 &&
+             (list.size() == 0 ||
+              (list.size() == 1 && list[0] in participants) ||
+              (list.size() == 2 && list[0] in participants && list[1] in participants && list[0] != list[1]));
+    }
+
+    function onlyOwnBlockToggled(prevBlocked, nextBlocked, participants) {
+      return (!(participants[0] in prevBlocked) || participants[0] == request.auth.uid || (participants[0] in nextBlocked)) &&
+             (!(participants[1] in prevBlocked) || participants[1] == request.auth.uid || (participants[1] in nextBlocked)) &&
+             (!(participants[0] in nextBlocked) || participants[0] == request.auth.uid || (participants[0] in prevBlocked)) &&
+             (!(participants[1] in nextBlocked) || participants[1] == request.auth.uid || (participants[1] in prevBlocked));
+    }
+
+    function isValidChatThread(data) {
+      return data.participantIds is list &&
+             data.participantIds.size() == 2 &&
+             data.participantIds[0] is string &&
+             data.participantIds[1] is string &&
+             data.participantIds[0] != data.participantIds[1] &&
+             isValidId(data.participantIds[0]) &&
+             isValidId(data.participantIds[1]) &&
+             isValidBlockedByList(data.blockedBy, data.participantIds) &&
+             data.lastMessageText is string &&
+             data.lastMessageText.size() <= 1000 &&
+             data.lastSenderId is string &&
+             isValidId(data.lastSenderId) &&
+             data.lastSenderName is string &&
+             data.lastSenderName.size() >= 1 &&
+             data.lastSenderName.size() <= 40 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data) {
+      return data.chatId is string &&
+             isValidId(data.chatId) &&
+             data.senderId is string &&
+             isValidId(data.senderId) &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 40 &&
+             data.participantIds is list &&
+             data.participantIds.size() == 2 &&
+             data.participantIds[0] is string &&
+             data.participantIds[1] is string &&
+             data.messageType is string &&
+             data.messageType in ['TEXT', 'IMAGE', 'DOCUMENT', 'VOICE'] &&
+             data.text is string &&
+             data.text.size() <= 2000 &&
+             (!('mediaName' in data) || (data.mediaName is string && data.mediaName.size() <= 200)) &&
+             (!('mediaMimeType' in data) || (data.mediaMimeType is string && data.mediaMimeType.size() <= 100)) &&
+             (!('mediaSizeBytes' in data) || (data.mediaSizeBytes is int && data.mediaSizeBytes >= 0 && data.mediaSizeBytes <= 104857600)) &&
+             (!('voiceDurationSec' in data) || (data.voiceDurationSec is int && data.voiceDurationSec >= 0 && data.voiceDurationSec <= 600)) &&
+             (!('localMediaUri' in data) || (data.localMediaUri is string && data.localMediaUri.size() <= 500)) &&
+             (!('reactionEmoji' in data) || (data.reactionEmoji is string && data.reactionEmoji.size() <= 16)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /publicProfiles/{userId} {
+      allow get, list: if isSignedIn() && resource.data.discoverable == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'userCode', 'online', 'discoverable', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'userCode', 'online', 'discoverable', 'statusText', 'createdAt', 'updatedAt']) &&
+                       isValidPublicProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().userCode == existing().userCode &&
+                       incoming().discoverable == existing().discoverable &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidPublicProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'online', 'statusText', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /userCodes/{code} {
+      allow get: if isSignedIn() && isValidCode(code);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidCode(code) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().userCode == code &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'userCode', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'userCode', 'createdAt', 'updatedAt']) &&
+                       isValidUserCodeLookup(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidCode(code) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().userCode == existing().userCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserCodeLookup(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/contacts/{peerId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(peerId) &&
+                       request.auth.uid == userId &&
+                       peerId != userId &&
+                       incoming().peerId == peerId &&
+                       incoming().keys().hasAll(['peerId', 'peerName', 'peerCode', 'saved', 'blocked', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['peerId', 'peerName', 'peerCode', 'saved', 'blocked', 'createdAt', 'updatedAt']) &&
+                       isValidUserContact(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(peerId) &&
+                       request.auth.uid == userId &&
+                       incoming().peerId == existing().peerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserContact(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['peerName', 'peerCode', 'saved', 'blocked', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isValidId(peerId) && request.auth.uid == userId;
+    }
+
+    match /chats/{chatId} {
+      allow get, list: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+
+      allow create: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       isValidChatThread(incoming()) &&
+                       request.auth.uid in incoming().participantIds &&
+                       incoming().lastSenderId == request.auth.uid &&
+                       (incoming().blockedBy.size() == 0 ||
+                        (incoming().blockedBy.size() == 1 && incoming().blockedBy[0] == request.auth.uid)) &&
+                       incoming().keys().hasAll(['participantIds', 'blockedBy', 'lastMessageText', 'lastSenderId', 'lastSenderName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['participantIds', 'blockedBy', 'lastMessageText', 'lastSenderId', 'lastSenderName', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       isValidChatThread(incoming()) &&
+                       request.auth.uid in existing().participantIds &&
+                       incoming().participantIds == existing().participantIds &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Update latest message preview when chat is not blocked
+                         (existing().blockedBy.size() == 0 &&
+                          incoming().blockedBy == existing().blockedBy &&
+                          incoming().lastSenderId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastSenderId', 'lastSenderName', 'updatedAt'])) ||
+                         // Action 2: Toggle own block status in blockedBy
+                         (incoming().lastMessageText == existing().lastMessageText &&
+                          incoming().lastSenderId == existing().lastSenderId &&
+                          incoming().lastSenderName == existing().lastSenderName &&
+                          onlyOwnBlockToggled(existing().blockedBy, incoming().blockedBy, existing().participantIds) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['blockedBy', 'updatedAt']))
+                       );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+
+        allow create: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         isValidChatMessage(incoming()) &&
+                         incoming().chatId == chatId &&
+                         incoming().senderId == request.auth.uid &&
+                         request.auth.uid in incoming().participantIds &&
+                         incoming().keys().hasAll(['chatId', 'senderId', 'senderName', 'participantIds', 'messageType', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['chatId', 'senderId', 'senderName', 'participantIds', 'messageType', 'text', 'mediaName', 'mediaMimeType', 'mediaSizeBytes', 'voiceDurationSec', 'localMediaUri', 'reactionEmoji', 'createdAt']) &&
+                         exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds &&
+                         incoming().participantIds == get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds &&
+                         get(/databases/$(database)/documents/chats/$(chatId)).data.blockedBy.size() == 0;
+
+        allow update: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         isValidChatMessage(incoming()) &&
+                         request.auth.uid in existing().participantIds &&
+                         incoming().chatId == existing().chatId &&
+                         incoming().senderId == existing().senderId &&
+                         incoming().participantIds == existing().participantIds &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['reactionEmoji']);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

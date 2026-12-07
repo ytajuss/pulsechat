@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public chat directory profile with unique 6-character user code.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public chat display name entered by the user."
+        },
+        "userCode": {
+          "type": "string",
+          "description": "Unique 6-character uppercase alphanumeric connect code."
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the user is currently active in chat."
+        },
+        "discoverable": {
+          "type": "boolean",
+          "description": "Whether the profile is visible in the user directory."
+        },
+        "statusText": {
+          "type": "string",
+          "description": "Short availability status line."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "userCode",
+        "online",
+        "discoverable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserCodeLookup": {
+      "title": "UserCodeLookup",
+      "description": "Lookup index mapping a 6-character User Code to a public user profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID that owns this code."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "userCode": {
+          "type": "string",
+          "description": "6-character uppercase alphanumeric code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the code lookup was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the code lookup was updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "userCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserContact": {
+      "title": "UserContact",
+      "description": "A user's saved or blocked contact entry scoped under /users/{userId}/contacts/{peerId}.",
+      "type": "object",
+      "properties": {
+        "peerId": {
+          "type": "string",
+          "description": "UID of the connected friend."
+        },
+        "peerName": {
+          "type": "string",
+          "description": "Display name of the connected friend."
+        },
+        "peerCode": {
+          "type": "string",
+          "description": "6-character user code of the connected friend."
+        },
+        "saved": {
+          "type": "boolean",
+          "description": "Whether the contact is saved to the top Saved Contacts bar."
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "Whether the user has blocked this peer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact entry was updated."
+        }
+      },
+      "required": [
+        "peerId",
+        "peerName",
+        "peerCode",
+        "saved",
+        "blocked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "1-on-1 private conversation metadata between two participants with block enforcement.",
+      "type": "object",
+      "properties": {
+        "participantIds": {
+          "type": "array",
+          "description": "Sorted list of the two participant UIDs."
+        },
+        "blockedBy": {
+          "type": "array",
+          "description": "UIDs of participants currently blocking this 1-on-1 chat."
+        },
+        "lastMessageText": {
+          "type": "string",
+          "description": "Preview of the latest message in the thread."
+        },
+        "lastSenderId": {
+          "type": "string",
+          "description": "UID of the user who sent the latest message."
+        },
+        "lastSenderName": {
+          "type": "string",
+          "description": "Display name of the user who sent the latest message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chat thread was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest activity."
+        }
+      },
+      "required": [
+        "participantIds",
+        "blockedBy",
+        "lastMessageText",
+        "lastSenderId",
+        "lastSenderName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a 1-on-1 private chat thread.",
+      "type": "object",
+      "properties": {
+        "chatId": {
+          "type": "string",
+          "description": "Parent chat thread ID."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the sender."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender."
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Denormalized participant UIDs for local security rule evaluation."
+        },
+        "messageType": {
+          "type": "string",
+          "enum": ["TEXT", "IMAGE", "DOCUMENT", "VOICE"],
+          "description": "Message payload category."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text body or media caption."
+        },
+        "mediaName": {
+          "type": "string",
+          "description": "Original filename for picture, document, or voice attachment."
+        },
+        "mediaMimeType": {
+          "type": "string",
+          "description": "MIME type of the attachment."
+        },
+        "mediaSizeBytes": {
+          "type": "integer",
+          "description": "Size in bytes of the attachment."
+        },
+        "voiceDurationSec": {
+          "type": "integer",
+          "description": "Duration in seconds for voice notes."
+        },
+        "localMediaUri": {
+          "type": "string",
+          "description": "Local file path or URI on the sender device for immediate preview and playback."
+        },
+        "reactionEmoji": {
+          "type": "string",
+          "description": "Optional emoji reaction applied to the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "chatId",
+        "senderId",
+        "senderName",
+        "participantIds",
+        "messageType",
+        "text",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "Discoverable non-PII chat profiles with unique 6-character user code."
+    },
+    "/userCodes/{code}": {
+      "schema": {
+        "$ref": "#/entities/UserCodeLookup"
+      },
+      "description": "Direct lookup documents keyed by 6-character User Code."
+    },
+    "/users/{userId}/contacts/{peerId}": {
+      "schema": {
+        "$ref": "#/entities/UserContact"
+      },
+      "description": "Saved and blocked contacts owned by userId."
+    },
+    "/chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/ChatThread"
+      },
+      "description": "Private 1-on-1 chat threads keyed by sorted participant UIDs."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Messages belonging to a private 1-on-1 chat thread."
+    }
+  }
+}
